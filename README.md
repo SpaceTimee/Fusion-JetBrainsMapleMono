@@ -53,8 +53,8 @@ ZSFT: [https://fonts.zeoseven.com/items/521](https://fonts.zeoseven.com/items/52
 ## 实时监测
 最近一次检查更新的时间:
 
-* 北京时间: <!--BJT_TIME-->2026-12-02 07:33:33<!--BJT_TIME-->
-* UTC 时间: <!--UTC_TIME-->2026-12-01 23:33:33<!--UTC_TIME-->
+* 北京时间: <!--BJT_TIME-->2026-12-03 02:27:01<!--BJT_TIME-->
+* UTC 时间: <!--UTC_TIME-->2026-12-02 18:27:01<!--UTC_TIME-->
 
 ## 未来路线
 1. 添加可变字重版本
