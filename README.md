@@ -13,7 +13,7 @@
 * 丰富字重，智能连字，Nerd Font，Hints 原生支持
 * 实时更新，构建合成优化发布全流程自动化
 
-![Font Showcase](https://github.com/user-attachments/assets/6587588d-1a9d-4ee7-a0f9-8dd2e7f417e0)
+![Font Showcase](https://github.com/user-attachments/assets/092f00fe-7b8c-4ebb-805d-79444cb80e5f)
 
 ## 下载地址
 1. **Github (latest): [https://github.com/SpaceTimee/Fusion-JetBrainsMapleMono/releases/latest](https://github.com/SpaceTimee/Fusion-JetBrainsMapleMono/releases/latest)**
