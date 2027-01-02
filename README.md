@@ -22,7 +22,7 @@
 ## 下载哪个
 发布文件按 **JetBrainsMapleMono-[CN/TC/JP/KR/XX]-[NF/XX]-[NR/XX]-[NL/XX]-[HT/XX].zip** 的格式命名:
 
-1. XX: 占位符，表示该字体没有增加这一特性 (默认按 EN > CN > TC > JP > KR 优先级支持英中日韩全语言)
+1. XX: 占位符，表示该字体没有增加这一特性 (默认按英文 > 简中 > 繁中 > 日文 > 韩文的优先级支持英中日韩全语言)
 2. CN: Simplified Chinese，仅包含英文与简中字形 (会导致其余语言字形缺失)
 3. TC: Traditional Chinese，仅包含英文与繁中字形 (会导致其余语言字形缺失)
 4. JP: Japanese，仅包含英文与日文字形 (会导致其余语言字形缺失)
