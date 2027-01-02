@@ -23,7 +23,6 @@ env:
   MAPLE_COPYRIGHT: Copyright 2022 The Maple Mono Project Authors (${{ github.server_url }}/subframe7536/maple-font)
   FUSION_NAME: JetBrains Maple Mono
   FUSION_ID: JetBrainsMapleMono
-  FUSION_DESCRIPTION: The free and open-source font fused with JetBrains Mono & Maple Mono
   FUSION_DEVELOPER: Space Time
   FUSION_URL: ${{ github.server_url }}/${{ github.repository }}
   FUSION_COPYRIGHT: Copyright 2025 Space Time (${{ github.server_url }}/${{ github.repository }})
@@ -37,7 +36,7 @@ jobs:
 
     steps:
       - name: Fetch Git Folder & Readme
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           sparse-checkout: |
             .git
@@ -77,7 +76,7 @@ jobs:
 
     steps:
       - name: Fetch Git Folder
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           sparse-checkout: .git
 
@@ -91,7 +90,7 @@ jobs:
 
       - name: Download Previous Versions
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: Versions
           run-id: ${{ env.PREV_RUN_ID }}
@@ -122,7 +121,7 @@ jobs:
           echo "Latest Maple Version: $MAPLE_LATEST_VERSION"
 
       - name: Upload Latest Versions
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Versions
           path: "*_version.txt"
@@ -137,7 +136,7 @@ jobs:
 
     steps:
       - name: Fetch Git Folder
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           sparse-checkout: .git
 
@@ -151,7 +150,7 @@ jobs:
 
       - name: Download Previous Hashes
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: Hashes
           run-id: ${{ env.PREV_RUN_ID }}
@@ -181,7 +180,7 @@ jobs:
           echo "Latest Maple Hash: $MAPLE_LATEST_HASH"
 
       - name: Upload Latest Hashes
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Hashes
           path: "*_hash.txt"
@@ -199,41 +198,56 @@ jobs:
         MODE:
           - Release
           - Commit
+        LANG:
+          - SUFFIX: CN
+            ARGS: --cjk=cn
+          - SUFFIX: TC
+            ARGS: --cjk=tc
+          - SUFFIX: JP
+            ARGS: --cjk=jp
+          - SUFFIX: KR
+            ARGS: --cjk=kr
+          - SUFFIX: XX
+            ARGS: --cjk=cn,tc,jp,kr
         NERD:
           - SUFFIX: NF
             ARGS: --nerd-font
           - SUFFIX: XX
-            ARGS: --no-nerd-font
+            ARGS: ""
         NARROW:
           - SUFFIX: NR
-            ARGS: --cn-narrow
+            ARGS: --cjk-narrow
           - SUFFIX: XX
             ARGS: ""
         LIGA:
           - SUFFIX: NL
+            ARGS: --no-liga
           - SUFFIX: XX
+            ARGS: ""
     env:
       JETBRAINS_LATEST_VERSION: ${{ needs.check-release-updates.outputs.JETBRAINS_LATEST_VERSION }}
       JETBRAINS_LATEST_HASH: ${{ needs.check-commit-updates.outputs.JETBRAINS_LATEST_HASH }}
       MAPLE_LATEST_VERSION: ${{ needs.check-release-updates.outputs.MAPLE_LATEST_VERSION }}
       MAPLE_LATEST_HASH: ${{ needs.check-commit-updates.outputs.MAPLE_LATEST_HASH }}
       MODE: ${{ matrix.MODE }}
+      LANG_SUFFIX: ${{ matrix.LANG.SUFFIX }}
+      LANG_ARGS: ${{ matrix.LANG.ARGS }}
       NERD_SUFFIX: ${{ matrix.NERD.SUFFIX }}
       NERD_ARGS: ${{ matrix.NERD.ARGS }}
       NARROW_SUFFIX: ${{ matrix.NARROW.SUFFIX }}
       NARROW_ARGS: ${{ matrix.NARROW.ARGS }}
       LIGA_SUFFIX: ${{ matrix.LIGA.SUFFIX }}
+      LIGA_ARGS: ${{ matrix.LIGA.ARGS }}
 
     steps:
       - name: Fetch Python Script & OFL License
         if: >-
           ${{ needs.check-release-updates.outputs.IS_RELEASE_UPDATED == 'true' && env.MODE == 'Release' ||
           needs.check-commit-updates.outputs.IS_COMMIT_UPDATED == 'true' && env.MODE == 'Commit' }}
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           sparse-checkout: |
-            fuse_fonts.ff
-            strip_ligas.py
+            fuse_fonts.py
             OFL.txt
 
       - name: Generate Version
@@ -247,14 +261,14 @@ jobs:
             FUSION_VERSION="pre"
           fi
 
-          echo "FUSION_VERSION="$FUSION_VERSION"" >> $GITHUB_ENV
+          echo "FUSION_VERSION="$FUSION_VERSION"" >> "$GITHUB_ENV"
           echo "Version: $FUSION_VERSION"
 
       - name: Setup Python
         if: >-
           ${{ needs.check-release-updates.outputs.IS_RELEASE_UPDATED == 'true' && env.MODE == 'Release' ||
           needs.check-commit-updates.outputs.IS_COMMIT_UPDATED == 'true' && env.MODE == 'Commit' }}
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v7
         with:
           python-version: 3.13
           check-latest: true
@@ -265,7 +279,7 @@ jobs:
           needs.check-commit-updates.outputs.IS_COMMIT_UPDATED == 'true' && env.MODE == 'Commit' }}
         run: |
           if [[ "$MODE" == "Release" ]]; then
-            git clone --branch "$JETBRAINS_LATEST_VERSION" --single-branch "$JETBRAINS_GIT_URL"
+            git clone --branch "$JETBRAINS_LATEST_VERSION" --depth 1 "$JETBRAINS_GIT_URL"
           else
             git clone --depth 1 "$JETBRAINS_GIT_URL"
           fi
@@ -275,7 +289,7 @@ jobs:
           gftools builder "sources/config.yaml"
           cd ".."
           mkdir -p "source-fonts/jetbrains"
-          cp -r "JetBrainsMono/fonts/ttf/"* "source-fonts/jetbrains/"
+          cp "JetBrainsMono/fonts/ttf/"* "source-fonts/jetbrains/"
 
       - name: Build Maple
         if: >-
@@ -283,95 +297,58 @@ jobs:
           needs.check-commit-updates.outputs.IS_COMMIT_UPDATED == 'true' && env.MODE == 'Commit' }}
         run: |
           if [[ "$MODE" == "Release" ]]; then
-            git clone --branch "$MAPLE_LATEST_VERSION" --single-branch "$MAPLE_GIT_URL"
+            git clone --branch "$MAPLE_LATEST_VERSION" --depth 1 "$MAPLE_GIT_URL"
           else
             git clone --depth 1 "$MAPLE_GIT_URL"
           fi
 
           cd "maple-font"
           pip install -r "requirements.txt"
-          python "build.py" --normal --liga --cn --hinted --ttf-only "$NERD_ARGS" $NARROW_ARGS
+          python "build.py" --normal --no-hinted --format "ttf" "$LANG_ARGS" $NERD_ARGS $NARROW_ARGS
           cd ".."
           mkdir -p "source-fonts/maple"
-          if [[ "$NERD_SUFFIX" == "NF" ]]; then
-            cp -r "maple-font/fonts/NF-CN/"* "source-fonts/maple/"
-          else
-            cp -r "maple-font/fonts/CN/"* "source-fonts/maple/"
-          fi
+          IFS="," read -ra LOCALES <<< "${LANG_ARGS#--cjk=}"
 
-      - name: Install FontForge & FtCli
-        if: >-
-          ${{ needs.check-release-updates.outputs.IS_RELEASE_UPDATED == 'true' && env.MODE == 'Release' ||
-          needs.check-commit-updates.outputs.IS_COMMIT_UPDATED == 'true' && env.MODE == 'Commit' }}
-        run: |
-          sudo apt-get -y install "fontforge"
-          pip install "foundrytools-cli"
+          for LOCALE in "${LOCALES[@]}"; do
+            cp "maple-font/fonts/${NERD_ARGS:+$NERD_SUFFIX-}${LOCALE^^}/"* "source-fonts/maple/"
+          done
 
       - name: Fuse Fonts
         if: >-
           ${{ needs.check-release-updates.outputs.IS_RELEASE_UPDATED == 'true' && env.MODE == 'Release' ||
           needs.check-commit-updates.outputs.IS_COMMIT_UPDATED == 'true' && env.MODE == 'Commit' }}
         run: |
-          mkdir -p "fused-fonts-HT"
-          mkdir -p "fused-fonts-XX"
+          mkdir "fused-fonts-HT" "fused-fonts-XX"
+          cp "OFL.txt" "fused-fonts-HT/LICENSE.txt"
+          cp "OFL.txt" "fused-fonts-XX/LICENSE.txt"
+          IFS="," read -ra LOCALES <<< "${LANG_ARGS#--cjk=}"
 
           for STYLE in "Thin" "ThinItalic" "ExtraLight" "ExtraLightItalic" "Light" "LightItalic" "Regular" "Italic" "Medium" "MediumItalic" "SemiBold" "SemiBoldItalic" "Bold" "BoldItalic" "ExtraBold" "ExtraBoldItalic"; do
-            if [[ "$NERD_SUFFIX" == "NF" ]]; then
-              fontforge "fuse_fonts.ff" \
-                "source-fonts/maple/MapleMonoNormal-NF-CN-$STYLE.ttf" \
-                "source-fonts/jetbrains/JetBrainsMono-$STYLE.ttf" \
-                "$FUSION_ID-$STYLE" \
-                "$FUSION_NAME" \
-                "$FUSION_NAME $STYLE" \
-                "$STYLE" \
-                "fused-font-HT.ttf"
-            else
-              fontforge "fuse_fonts.ff" \
-                "source-fonts/maple/MapleMonoNormal-CN-$STYLE.ttf" \
-                "source-fonts/jetbrains/JetBrainsMono-$STYLE.ttf" \
-                "$FUSION_ID-$STYLE" \
-                "$FUSION_NAME" \
-                "$FUSION_NAME $STYLE" \
-                "$STYLE" \
-                "fused-font-HT.ttf"
-            fi
+            JETBRAINS_PATH="source-fonts/jetbrains/JetBrainsMono-$STYLE.ttf"
+            MAPLE_PATHS=()
 
-            if [[ "$LIGA_SUFFIX" == "NL" ]]; then
-              fontforge "strip_ligas.py" "fused-font-HT.ttf"
-            fi
+            for LOCALE in "${LOCALES[@]}"; do
+              MAPLE_PATHS+=("source-fonts/maple/MapleMonoNormal-${NERD_ARGS:+$NERD_SUFFIX-}${LOCALE^^}-$STYLE.ttf")
+            done
 
-            ttx "fused-font-HT.ttf"
-            sed -i "s|<xAvgCharWidth value=\".*\"/>|<xAvgCharWidth value=\"600\"/>|" "fused-font-HT.ttx"
-            sed -i "s|<ulCodePageRange1 value=\".*\"/>|<ulCodePageRange1 value=\"00100000 00010110 00000001 10011111\"/>|" "fused-font-HT.ttx"
-            ttx -o "fused-font-HT.ttf" "fused-font-HT.ttx"
-            rm "fused-font-HT.ttx"
+            FUSION_PATH_HT="fused-fonts-HT/$FUSION_ID-$STYLE.ttf"
+            FUSION_PATH_XX="fused-fonts-XX/$FUSION_ID-$STYLE.ttf"
 
-            gftools rename-font "fused-font-HT.ttf" "$FUSION_NAME"
-            gftools update-nameids "fused-font-HT.ttf" \
+            gftools rename-font --overwrite "$JETBRAINS_PATH" "$FUSION_NAME"
+            gftools update-nameids "$JETBRAINS_PATH" \
               --uniqueid "$FUSION_ID-$STYLE-$FUSION_VERSION" \
-              --description "$FUSION_DESCRIPTION" \
               --designer "$FUSION_DEVELOPER" \
               --manufacturer "$FUSION_DEVELOPER" \
               --trademark "$FUSION_NAME" \
               --version "$FUSION_VERSION" \
               --copyright "$(echo -e "$JETBRAINS_COPYRIGHT\n$MAPLE_COPYRIGHT\n$FUSION_COPYRIGHT")" \
               --license "$FUSION_LICENSE" \
-              --urlvendor "https://github.com/SpaceTimee/Fusion-JetBrainsMapleMono" \
+              --urlvendor "$FUSION_URL" \
               --urldesigner "https://www.spacetimee.xyz" \
               --urllicense "https://openfontlicense.org"
-            gftools drop-hints "fused-font-HT.ttf.fix" "fused-font-XX.ttf.fix"
-            mv "fused-font-HT.ttf.fix" "fused-font-HT.ttf"
-            mv "fused-font-XX.ttf.fix" "fused-font-XX.ttf"
 
-            if [[ "$NARROW_SUFFIX" != "NR" ]]; then
-              ftcli fix "monospace" "fused-font-HT.ttf"
-              ftcli fix "monospace" "fused-font-XX.ttf"
-            fi
-
-            mv "fused-font-HT.ttf" "fused-fonts-HT/$FUSION_ID-$STYLE.ttf"
-            mv "fused-font-XX.ttf" "fused-fonts-XX/$FUSION_ID-$STYLE.ttf"
-            cp "OFL.txt" "fused-fonts-HT/LICENSE.txt"
-            cp "OFL.txt" "fused-fonts-XX/LICENSE.txt"
+            python "fuse_fonts.py" "$JETBRAINS_PATH.fix" "${MAPLE_PATHS[@]}" "$FUSION_PATH_HT" $NARROW_ARGS $LIGA_ARGS
+            python -m "ttfautohint" --dehint --no-info "$FUSION_PATH_HT" "$FUSION_PATH_XX"
           done
 
       - name: Zip Fonts
@@ -379,16 +356,16 @@ jobs:
           ${{ needs.check-release-updates.outputs.IS_RELEASE_UPDATED == 'true' && env.MODE == 'Release' ||
           needs.check-commit-updates.outputs.IS_COMMIT_UPDATED == 'true' && env.MODE == 'Commit' }}
         run: |
-          zip -r -j "$FUSION_ID-$NERD_SUFFIX-$NARROW_SUFFIX-$LIGA_SUFFIX-HT.zip" "fused-fonts-HT/"
-          zip -r -j "$FUSION_ID-$NERD_SUFFIX-$NARROW_SUFFIX-$LIGA_SUFFIX-XX.zip" "fused-fonts-XX/"
+          zip -r -j "$FUSION_ID-$LANG_SUFFIX-$NERD_SUFFIX-$NARROW_SUFFIX-$LIGA_SUFFIX-HT.zip" "fused-fonts-HT/"
+          zip -r -j "$FUSION_ID-$LANG_SUFFIX-$NERD_SUFFIX-$NARROW_SUFFIX-$LIGA_SUFFIX-XX.zip" "fused-fonts-XX/"
 
       - name: Release Release Fonts
         if: ${{ needs.check-release-updates.outputs.IS_RELEASE_UPDATED == 'true' && env.MODE == 'Release' }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
-            ${{ env.FUSION_ID }}-${{ env.NERD_SUFFIX }}-${{ env.NARROW_SUFFIX }}-${{ env.LIGA_SUFFIX }}-HT.zip
-            ${{ env.FUSION_ID }}-${{ env.NERD_SUFFIX }}-${{ env.NARROW_SUFFIX }}-${{ env.LIGA_SUFFIX }}-XX.zip
+            ${{ env.FUSION_ID }}-${{ env.LANG_SUFFIX }}-${{ env.NERD_SUFFIX }}-${{ env.NARROW_SUFFIX }}-${{ env.LIGA_SUFFIX }}-HT.zip
+            ${{ env.FUSION_ID }}-${{ env.LANG_SUFFIX }}-${{ env.NERD_SUFFIX }}-${{ env.NARROW_SUFFIX }}-${{ env.LIGA_SUFFIX }}-XX.zip
           tag_name: ${{ env.FUSION_VERSION }}
           name: ${{ env.FUSION_VERSION }}
           body: >
@@ -409,11 +386,11 @@ jobs:
 
       - name: Release Commit Fonts
         if: ${{ needs.check-commit-updates.outputs.IS_COMMIT_UPDATED == 'true' && env.MODE == 'Commit' }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
-            ${{ env.FUSION_ID }}-${{ env.NERD_SUFFIX }}-${{ env.NARROW_SUFFIX }}-${{ env.LIGA_SUFFIX }}-HT.zip
-            ${{ env.FUSION_ID }}-${{ env.NERD_SUFFIX }}-${{ env.NARROW_SUFFIX }}-${{ env.LIGA_SUFFIX }}-XX.zip
+            ${{ env.FUSION_ID }}-${{ env.LANG_SUFFIX }}-${{ env.NERD_SUFFIX }}-${{ env.NARROW_SUFFIX }}-${{ env.LIGA_SUFFIX }}-HT.zip
+            ${{ env.FUSION_ID }}-${{ env.LANG_SUFFIX }}-${{ env.NERD_SUFFIX }}-${{ env.NARROW_SUFFIX }}-${{ env.LIGA_SUFFIX }}-XX.zip
           tag_name: ${{ env.FUSION_VERSION }}
           name: ${{ env.FUSION_VERSION }}
           body: >
