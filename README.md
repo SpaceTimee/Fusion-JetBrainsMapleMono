@@ -23,10 +23,10 @@
 发布文件按 **JetBrainsMapleMono-[CN/TC/JP/KR/XX]-[NF/XX]-[NR/XX]-[NL/XX]-[HT/XX].zip** 的格式命名:
 
 1. XX: 占位符，表示该字体没有增加这一特性 (默认按英文 > 简中 > 繁中 > 日文 > 韩文的优先级支持英中日韩全语言)
-2. CN: Simplified Chinese，仅包含英文与简中字形 (会导致其余语言字形缺失)
-3. TC: Traditional Chinese，仅包含英文与繁中字形 (会导致其余语言字形缺失)
-4. JP: Japanese，仅包含英文与日文字形 (会导致其余语言字形缺失)
-5. KR: Korean，仅包含英文与韩文字形 (会导致其余语言字形缺失)
+2. CN: Simplified Chinese，仅包含英文与简中字形 (会导致其他语言字形缺失)
+3. TC: Traditional Chinese，仅包含英文与繁中字形 (会导致其他语言字形缺失)
+4. JP: Japanese，仅包含英文与日文字形 (会导致其他语言字形缺失)
+5. KR: Korean，仅包含英文与韩文字形 (会导致其他语言字形缺失)
 6. NF: Nerd Font，为部分开发工具、命令行终端、代码编辑器等提供图标支持 (会导致字体文件体积略微增大)
 7. NR: CJK Narrow，缩小中日韩字体间距 (会导致中日韩文与英文不再 2:1 宽完美对齐)
 8. NL: No Ligatures，禁用连字
